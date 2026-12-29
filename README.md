@@ -1,205 +1,91 @@
 <p align="center">
-  <img src="Promotional_assets/Logo.png" alt="GripC0re" width="480">
+  <img src="Promotional_assets/Logo.png" alt="GripC0re" width="420">
 </p>
 
 <p align="center">
-  <em>cut the rot, keep the signal</em>
+  <em>Where strange engineering rabbit holes actually start — concise visual briefings, messy bench notes, and deterministic engineering diagrams.</em>
 </p>
 
 ---
 
-## the problem
+## What is GripC0re?
 
-Most feeds are built to keep you scrolling, which means they're built to make
-sure you never sit in the specific mental state where good project ideas
-happen — a bit of boredom, a bit of "wait, why is this like this," a few
-seconds of curiosity before something shinier interrupts it.
+GripC0re is a local-first **engineering discovery and experimentation platform** built for curious builders exploring overlooked problems across **electronics, embedded systems, robotics, and computer science**.
 
-The ideas aren't missing. They're in Reddit threads where someone vents about
-a missing driver, in GitHub issues on repos with forty stars, in write-ups
-buried three pages into Hacker News. They're scattered, low-signal, and
-surrounded by a thousand things competing for the two seconds of attention
-they'd need to register.
+Instead of a noisy social feed or a dry academic directory, GripC0re splits cleanly into **Hero** and **Professional** experiences:
 
-On top of that — every existing "developer feed" tool is built for software
-people specifically. Topic categories like AI, web dev, DevOps, cloud, mobile.
-Nothing for PCB design, RF, power electronics, sensors. If your "huh, that's
-interesting" moment happens while staring at an oscilloscope instead of a
-terminal, there's currently nowhere for it to land.
+### Hero Experience (Zero login walls)
+- **Visual Briefings (Dossiers):** Concise 3-minute engineering briefings (`400–700` word target, `800`-word hard cap) paired with deterministic, theme-aware **`grip_graphics` SVG diagrams** and verified primary references.
+- **Spark Deck:** Tactile 3D index-card stack (`←` Pass, `Space` Open briefing, `→` Save to bench).
+- **Weekend Challenges:** Bite-sized tasks tied to real problems that earn XP for lasting reputation and redeemable Grip Points (GP).
 
-GripC0re is an attempt to fix both of those things at once.
+### Professional Workbench
+- **Bench Trays:** Organize saved rabbit holes, diagrams, and quick notes.
+- **Bench Notes (Investigations):** Structured lab logs that explicitly welcome dead ends, simulations, and partial experiments—with peer review and self-review protection.
+- **GripGraphics Studio:** Form-driven visual builder for all **6 `grip_graphics` v1.0 templates** (plus a synced collapsible raw JSON drawer), Paper/Dark preview toggle, `Fit / 100%` zoom, standalone **`.svg` export**, and integrated briefing publisher.
+- **BYOK AI Partner:** Optional **Bring-Your-Own-Key** research assistant supporting **Google Gemini, OpenAI, Anthropic, and OpenRouter**—Fernet-encrypted at rest outside the DB, masked identifiers, zero silent fallback.
 
 ---
 
-## what it does
+## Architecture
 
-GripC0re has two surfaces, both covering **electronics and computer science as
-a single audience**, not electronics as an afterthought inside a CS tool.
-
-### the digest
-
-A curated feed of real developer friction — actual threads, actual repos,
-actual "nobody's solved this yet" gaps. Rendered as small, dense cards in a
-bento-grid layout, with 1–3 key terms per card highlighted in color instead of
-a paragraph of summary:
-
-| Color | Meaning |
-|---|---|
-| 🟠 coral | the problem / pain point |
-| 🟢 teal | the tool / library / repo |
-| 🟡 amber | the hardware / platform |
-| 🟣 purple | the action / opportunity |
-| ⚪ gray | metadata (stars, upvotes) |
-
-Four card types make up the digest: **frictions** (real pain points people are
-hitting right now), **bridges** (repos connecting hardware and software in an
-interesting way), **deep dives** (one genuinely technical write-up worth
-reading in full), and **opportunities** (a specific, scoped gap with a
-suggested approach — not "someone should build X" with no direction).
-
-### the niche scan (spark)
-
-A button, not a schedule. Press it and it goes looking for genuinely obscure
-projects — scored by how *un*-popular they are, not how popular — and shows
-them to you one at a time, swipeable, so you actually look at each one instead
-of skimming past it.
-
-### trays
-
-Drag anything — from the digest or from spark — into a tray. Trays are
-lightweight, named collections of ideas (not bookmarks that quietly become a
-graveyard). Make as many as you want: "weekend builds," "research later,"
-whatever fits how you think.
+- **Backend:** FastAPI + SQLModel + SQLite (`28` tables, non-destructive additive migrations), split into domain routers under `routers/` (`auth`, `profiles`, `dossiers`, `graphics`, `investigations`, `challenges`, `byok`, `admin`).
+- **Internal Graphics Engine (`grip_graphics/`):** Zero-dependency Python package validating strict Pydantic v2 JSON specs (`SCHEMA_VERSION = "1.0"`) and rendering deterministic, XML-escaped, theme-aware SVGs across 7 visual types (`flowchart`, `block_diagram`, `architecture`, `sequence`, `timeline`, `comparison`, `bar_chart`).
+- **Frontend:** Zero-build native ES modules under `static/js/`, unified stroke iconography (`static/icons.js`), native CSS `@layer` design system (`static/style.css` — Light Paper `#F8F8F6` & matte Dark Obsidian `#111214`), and mechanical micro-interactions (`static/motion.css`, `static/js/motion.js` — hover-hold the **GRIPC0RE** rotor or type `rev`).
+- **Security:** `bcrypt` password hashing (cost 12), SHA-256-hashed HTTP-only cookie sessions, 5-role RBAC matrix, rate limiting, strict `esc()` XSS escaping, Fernet-encrypted BYOK credentials, and append-only audit logs.
 
 ---
 
-## design philosophy: "sleek brainrot"
+## Quick Start
 
-The visual goal is a feed that *feels* native to the dense, fast-scrolling
-world it's pushing back against — dark, monospace, high information density —
-but with an underlying grid that's actually organized, so using it feels
-effortless rather than chaotic. Chaotic surface, calm structure.
+### Windows (PowerShell)
 
-<p align="center">
-  <img src="docs/assets/bento-grid-concept.svg" alt="Bento grid layout concept" width="640">
-</p>
-
----
-
-## architecture
-
-The core cost problem: if every user triggers their own search-and-summarize
-pipeline, API costs scale linearly with users — which quietly kills a free
-side project over time.
-
-The fix is a **shared global cache**. When one user's feed gets curated, the
-results are tagged (discipline, depth, persona tags) and stored. The next user
-with a similar profile gets served from that cache first — pipeline runs only
-happen on a cache miss, and the result gets written back for everyone else.
-Cost gets paid roughly once per item, not once per person.
-
-<p align="center">
-  <img src="docs/assets/architecture-overview.svg" alt="GripC0re architecture overview" width="640">
-</p>
-
-```
-User opens digest
-  → query global cache for matching items (discipline + depth + tags)
-  → if enough matches: serve from cache, zero new API calls
-  → if not enough: run pipeline for the missing slots,
-    write results back to the cache with expiry + tags
+```powershell
+git clone https://github.com/Aadit-Garg/GripC0re.git
+cd GripC0re
+python -m venv venv
+.\venv\Scripts\pip install -r requirements.txt
+.\venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-<p align="center">
-  <img src="docs/assets/global-feed-pool.svg" alt="Global Feed Pool Architecture" width="640">
-</p>
-
-Each card type also gets a `highlight_snippet` field from the analysis stage —
-a single sentence, max ~18 words, with the color-coded spans described above.
-If a field can't be determined with reasonable confidence, it's marked
-`unknown` rather than guessed.
-
----
-
-## how it's built
-
-Plain **FastAPI**. Mostly by hand, with very little AI-generated code — on
-purpose. The whole premise here is fighting AI slop, so it felt wrong to build
-the fix for that using the same shortcuts that produce it. Architecture
-planning was AI-assisted; implementation is hand-written.
-
-Model access is **bring-your-own-key** — paste an API key for whichever
-provider you prefer (OpenRouter is the easiest starting point, since one key
-covers many models including free ones), and GripC0re uses it for your
-personal pipeline runs on cache misses.
-
-<p align="center">
-  <img src="docs/assets/byok-architecture.svg" alt="Bring Your Own Key Architecture" width="640">
-</p>
-
----
-
-## status & roadmap
-
-This is early. Here's roughly where things stand:
-
-<p align="center">
-  <img src="docs/assets/roadmap.svg" alt="GripC0re Roadmap" width="800">
-</p>
-
-- [x] design spec — pipeline, bento grid, global cache, trays, BYOK
-- [ ] digest pipeline (collect → filter → analyse → render)
-- [ ] niche-scan / spark discovery mode
-- [ ] trays (drag-and-drop idea collections)
-- [ ] global shared cache + persona tags
-- [ ] bring-your-own-key model picker
-- [ ] guided tour for first-time users
-- [ ] mobile-friendly / PWA support
-
----
-
-## getting started
+### Linux / macOS
 
 ```bash
 git clone https://github.com/Aadit-Garg/GripC0re.git
 cd GripC0re
-python -m venv venv && source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-> Setup instructions will get more detailed as the pipeline and config system
-> come online — for now this just gets the FastAPI app running locally.
+Open:
+- App: `http://127.0.0.1:8000`
+- Interactive OpenAPI Docs: `http://127.0.0.1:8000/docs`
+
+Copy `.env.example` to `.env` if you want custom secrets or BYOK encryption keys.
+
+### Run Tests
+
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
 ---
 
-## contributing
+## Documentation
 
-This is a side project, but I'd genuinely like help, especially with:
-
-- **FastAPI / backend** — pipeline stages, caching layer
-- **scraping & APIs** — GitHub/Reddit/RSS collection, favicon/og:image scraping
-- **frontend** — bento grid, spark cards, trays UI
-- **design opinions** — the highlight legend, "sleek brainrot" visual system
-
-If any of this sounds interesting, open an issue or start a discussion and
-I'll walk you through what exists so far. No contribution is too small —
-feedback on the idea itself counts too.
-
----
-
-## why electronics + CS together
-
-I'm doing a B.Tech in ENC (Electronics and Computer) — a degree that exists
-specifically to bridge that gap. The question for me was never "can I learn to
-build these things." It's "can I find the gap to build *in* in the first
-place." Every tool I looked at assumed "developer" meant "software developer"
-only. This is an attempt to build the thing that doesn't make that assumption.
-
-Full origin story: [link to article/blog post]
+- [`STATUS.md`](STATUS.md) — Current verified state & database snapshot
+- [`UX_AND_IA.md`](UX_AND_IA.md) — Hero vs. Pro navigation & information architecture
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — System design & directory layout
+- [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) — 28-table relational model
+- [`SECURITY.md`](SECURITY.md) — Auth, RBAC, and BYOK security guarantees
+- [`REWARDS_ECONOMY.md`](REWARDS_ECONOMY.md) — Immutable XP/GP ledger & anti-abuse rules
+- [`BYOK_INTEGRATION.md`](BYOK_INTEGRATION.md) — Provider adapter architecture
+- [`grip_graphics/GRAPHICS_SCHEMA.md`](grip_graphics/GRAPHICS_SCHEMA.md) — Visual spec schema & versioning
+- [`CHANGELOG.md`](CHANGELOG.md) — Release history
 
 ---
 
-## license
+## License
 
-MIT — see [LICENSE](LICENSE).
+See [`LICENSE`](LICENSE).

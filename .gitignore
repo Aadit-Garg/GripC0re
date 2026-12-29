@@ -10,11 +10,20 @@ env/
 
 # Local configuration and secret files (API Keys, JWT Secrets)
 .env
+.env.*
+!.env.example
 
 # SQLite local database instance directory (prevents committing database records)
 instance/
 *.db
+*.db-wal
+*.db-shm
 *.sqlite3
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
 
 # IDEs and OS metadata files
 .vscode/

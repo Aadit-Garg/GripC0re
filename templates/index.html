@@ -1,19 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="paper" data-motion="full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GripC0re — High-Signal Research Agent</title>
-    <!-- Link the stylesheet from the mounted /static path -->
-    <link rel="stylesheet" href="/static/style.css">
+    <title>GripC0re — Editorial Engineering Briefings &amp; Lab Workbench</title>
+    <meta name="description" content="Concise visual engineering dossiers, Spark Deck discovery, structured lab investigations, and deterministic diagram authoring.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=0.5.4">
+    <link rel="stylesheet" href="/static/motion.css?v=0.5.4">
 </head>
 <body>
-    <div id="app-container">
-        <h1>GripC0re Hello World</h1>
-        <p id="js-status">Waiting for JavaScript...</p>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="#/explore" class="brand" aria-label="GripC0re home" title="Hold hover to rev · click at redline!">
+                <span class="brand-mark" aria-hidden="true">
+                    <span class="brand-glow"></span>
+                    <span class="brand-ring"></span>
+                    <svg width="34" height="29" viewBox="0 0 26 22" fill="none">
+                        <path class="brand-jaw-l" d="M9 2H3.5C2.67 2 2 2.67 2 3.5V18.5C2 19.33 2.67 20 3.5 20H9" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                        <path class="brand-jaw-r" d="M17 2H22.5C23.33 2 24 2.67 24 3.5V18.5C24 19.33 23.33 20 22.5 20H17" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                        <rect class="brand-core" x="8.5" y="6.5" width="9" height="9" rx="1.6" fill="var(--accent-primary)"/>
+                    </svg>
+                </span>
+                <span class="brand-name">GRIPC<span class="brand-zero">0</span>RE</span>
+                <span class="brand-rpm" aria-hidden="true"></span>
+                <span class="brand-ver">v0.5</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Primary">
+                <a href="#/explore" class="nav-pill" data-route="explore">
+                    <svg class="gi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Explore</span>
+                </a>
+                <a href="#/workbench" class="nav-pill" data-route="workbench">
+                    <svg class="gi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/><line x1="9" y1="6" x2="15" y2="6"/></svg>
+                    <span>Workbench</span>
+                </a>
+                <a href="#/challenges" class="nav-pill" data-route="challenges">
+                    <svg class="gi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    <span>Challenges</span>
+                </a>
+            </nav>
+
+            <div class="header-right">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Switch Light Paper / Dark Obsidian">
+                    <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <div id="auth-area" class="auth-area"></div>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                        <line x1="4" y1="7" x2="20" y2="7"/>
+                        <line x1="4" y1="12" x2="20" y2="12"/>
+                        <line x1="4" y1="17" x2="20" y2="17"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <nav class="mobile-nav" id="mobile-nav" hidden>
+            <a href="#/explore" data-route="explore">Explore</a>
+            <a href="#/workbench" data-route="workbench">Workbench</a>
+            <a href="#/challenges" data-route="challenges">Challenges</a>
+        </nav>
+    </header>
+
+    <main class="page-wrap" id="workspace" tabindex="-1">
+        <div class="alert-bar" id="global-error" hidden>
+            <span id="global-error-text"></span>
+            <button type="button" class="btn-ghost btn-sm" id="error-dismiss">Dismiss</button>
+        </div>
+        <div id="view-root" aria-live="polite">
+            <div aria-label="Loading GripC0re">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <span class="mono">GRIPC<span class="brand-zero">0</span>RE v0.5 · grip_graphics v1.0</span>
+            <div class="inline-row" style="gap:12px;">
+                <button type="button" class="btn-ghost btn-sm" id="motion-toggle" title="Toggle motion">Motion: On</button>
+                <button type="button" class="btn-ghost btn-sm" id="epistemic-footer-btn">Standards</button>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <div class="modal" id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-head">
+                <h2 id="modal-title" class="modal-title">Dialog</h2>
+                <button type="button" class="icon-btn" id="modal-close" aria-label="Close">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
     </div>
 
-    <!-- Link the JavaScript script from the mounted /static path -->
-    <script src="/static/app.js"></script>
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+        <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+            <div class="drawer-head">
+                <h2 id="drawer-title" class="modal-title">Panel</h2>
+                <button type="button" class="icon-btn" id="drawer-close" aria-label="Close drawer">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="drawer-body" id="drawer-body"></div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/static/icons.js?v=0.5.4"></script>
+    <script type="module" src="/static/js/main.js?v=0.5.4"></script>
 </body>
 </html>

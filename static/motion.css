@@ -1,0 +1,329 @@
+/* GripC0re — Mechanical Motion System & Preview Canvas Overrides
+ * Crisp, instantaneous transitions (140ms–220ms). Honours prefers-reduced-motion.
+ */
+
+:root {
+    --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-fast: 140ms;
+    --motion-base: 200ms;
+    --motion-stagger: 32ms;
+}
+
+/* Explicit Light/Dark Preview Canvas overrides inside GripGraphics Studio */
+.gfx-preview-canvas {
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    overflow-x: auto;
+    background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+}
+.gfx-preview-canvas svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.gfx-preview-canvas.zoom-100 svg { width: auto; min-width: 680px; max-width: none; }
+
+.gfx-preview-canvas[data-preview-theme="paper"] {
+    --gfx-bg: #FFFFFF;
+    --gfx-node-bg: #FFFFFF;
+    --gfx-surface-muted: #EFECE6;
+    --gfx-ink: #141413;
+    --gfx-ink-2: #575653;
+    --gfx-ink-3: #85837D;
+    --gfx-line: rgba(20, 20, 19, 0.09);
+    --gfx-line-strong: rgba(20, 20, 19, 0.18);
+    --c-friction: #B45309;
+    --c-friction-soft: rgba(180, 83, 9, 0.09);
+    --c-bridge: #1D4ED8;
+    --c-bridge-soft: rgba(29, 78, 216, 0.08);
+    --c-deep-dive: #0F766E;
+    --c-deep-dive-soft: rgba(15, 118, 110, 0.09);
+    --c-opportunity: #15803D;
+    --c-opportunity-soft: rgba(21, 128, 61, 0.09);
+    --dot-grid: rgba(20, 20, 19, 0.085);
+    background-color: #F7F6F2;
+}
+
+.gfx-preview-canvas[data-preview-theme="dark"] {
+    --gfx-bg: #121418;
+    --gfx-node-bg: #121418;
+    --gfx-surface-muted: #181B20;
+    --gfx-ink: #ECECEE;
+    --gfx-ink-2: #9CA1AB;
+    --gfx-ink-3: #686E78;
+    --gfx-line: rgba(255, 255, 255, 0.08);
+    --gfx-line-strong: rgba(255, 255, 255, 0.16);
+    --c-friction: #F59E0B;
+    --c-friction-soft: rgba(245, 158, 11, 0.13);
+    --c-bridge: #60A5FA;
+    --c-bridge-soft: rgba(96, 165, 250, 0.13);
+    --c-deep-dive: #2DD4BF;
+    --c-deep-dive-soft: rgba(45, 212, 191, 0.12);
+    --c-opportunity: #34D399;
+    --c-opportunity-soft: rgba(52, 211, 153, 0.12);
+    --dot-grid: rgba(255, 255, 255, 0.065);
+    background-color: #0B0C0E;
+}
+
+/* Reduced Motion — Global & Explicit Toggle */
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Sliding Active Pill inside Segmented Nav */
+.nav-slider {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: calc(100% - 6px);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    transition: transform 210ms var(--motion-ease), width 210ms var(--motion-ease), opacity 140ms ease;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+}
+
+/* Signature GripC0re Engine / Screeching Tire-Rim Rotor Physics */
+.brand-jaw-l, .brand-jaw-r {
+    transition: transform 240ms var(--motion-ease);
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.brand:hover .brand-jaw-l { transform: translateX(-2.2px); }
+.brand:hover .brand-jaw-r { transform: translateX(2.2px); }
+.brand-core {
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform, fill;
+}
+.brand-spark {
+    position: fixed;
+    height: 2px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 160;
+    transform-origin: left center;
+    background: linear-gradient(90deg, #FFFFFF 0%, #FEF08A 30%, #F97316 78%, transparent 100%);
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.92);
+    will-change: transform, opacity;
+}
+.brand-spark.blue {
+    background: linear-gradient(90deg, #FFFFFF 0%, #BAE6FD 32%, #38BDF8 78%, transparent 100%);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.92);
+}
+
+@keyframes shockwaveRing {
+    0% { transform: translate(-50%, -50%) scale(0.45); opacity: 0.85; border-width: 2px; }
+    100% { transform: translate(-50%, -50%) scale(2.15); opacity: 0; border-width: 0.5px; }
+}
+.brand-ring.pulse { animation: shockwaveRing 460ms var(--motion-ease) forwards; }
+
+@keyframes clutchShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-2px, 1.5px); }
+    45% { transform: translate(2px, -1px); }
+    70% { transform: translate(-1.5px, 1px); }
+}
+body.clutch-shake { animation: clutchShake 140ms ease; }
+
+/* ── Secret Cute Micro-Animations Everywhere ────────────────────────────── */
+/* 1. Brand zero playful caliper wink */
+.brand-zero { display: inline-block; transition: transform 320ms var(--motion-ease); }
+.brand:hover .brand-zero { transform: rotateY(360deg) scale(1.12); }
+
+/* 2. Segmented Nav Icons come alive on hover */
+.nav-pill .gi { transition: transform 280ms var(--motion-ease); transform-origin: center; }
+.nav-pill[data-route="explore"]:hover .gi { transform: rotate(135deg) scale(1.08); }
+.nav-pill[data-route="workbench"]:hover .gi { transform: translateY(-1px) scale(1.1); }
+@keyframes trophyWiggle {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-12deg) scale(1.12); }
+    55% { transform: rotate(10deg) scale(1.12); }
+    80% { transform: rotate(-4deg) scale(1.04); }
+}
+.nav-pill[data-route="challenges"]:hover .gi { animation: trophyWiggle 460ms var(--motion-ease); }
+
+/* 3. Avatar monogram cute tilt-hop */
+.avatar-dot { transition: transform 220ms var(--motion-ease); }
+.user-chip:hover .avatar-dot { transform: translateY(-2px) rotate(-8deg) scale(1.08); }
+
+/* 4. Briefing stream rows: vermilion left registration tick & gentle nudge */
+.briefing-row { position: relative; }
+.briefing-row::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 2.5px;
+    border-radius: 99px;
+    background: var(--accent-primary);
+    transform: scaleY(0);
+    transition: transform 200ms var(--motion-ease);
+}
+.briefing-row:hover::before { transform: scaleY(1); }
+.briefing-idx { transition: transform 180ms var(--motion-ease), color 180ms ease; }
+.briefing-row:hover .briefing-idx { transform: translateX(6px); color: var(--accent-primary); }
+.briefing-side .btn-secondary .gi { transition: transform 180ms var(--motion-ease); }
+.briefing-row:hover .briefing-side .btn-secondary .gi { transform: translateX(2.5px); }
+
+/* 5. Save bookmark spring pop */
+@keyframes bookmarkPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.28) rotate(-8deg); }
+    70% { transform: scale(0.92) rotate(4deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+.save-icon-btn:active .gi { animation: bookmarkPop 300ms var(--motion-ease); }
+
+/* 6. Figure plate FIG lock blink & soft corner gleam */
+.dossier-figure:hover .fig-index { animation: figLock 900ms steps(2, end) infinite; }
+@keyframes figLock { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.dossier-figure:hover .dossier-figure-plate { background-size: 16px 16px; transition: filter 200ms ease; }
+
+/* 7. Search input focus expand feel */
+.search-wrap { transition: transform 180ms var(--motion-ease); }
+.search-wrap:focus-within { transform: scale(1.015); }
+.search-wrap:focus-within .gi { color: var(--accent-primary); }
+
+/* 8. Button arrow & icon cheeky nudge */
+.btn-primary .gi, .btn-secondary .gi { transition: transform 180ms var(--motion-ease); }
+.btn-primary:hover .gi, .btn-secondary:hover .gi { transform: translateX(1.5px); }
+.icon-btn:hover .gi { transform: scale(1.12); transition: transform 180ms var(--motion-ease); }
+.crumb .gi { transition: transform 180ms var(--motion-ease); }
+.crumb:hover .gi { transform: translateX(-2.5px); }
+
+/* 9. Signal dots lively hover hop */
+.sig-card:hover .dot, .u-tab:hover .dot { transform: scale(1.45); transition: transform 180ms var(--motion-ease); }
+
+/* 10. Status pill pulse on valid schema */
+@keyframes validTick {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+}
+#schema-status-pill.ok:hover { animation: validTick 600ms ease; }
+
+/* 11. Floating cute spark dot (saved / theme switch) */
+@keyframes miniFloat {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -22px) scale(0.4); }
+}
+.mini-spark-pop {
+    position: fixed;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-primary);
+    pointer-events: none;
+    z-index: 180;
+    animation: miniFloat 480ms var(--motion-ease) forwards;
+}
+
+/* 12. Theme ripple flash */
+@keyframes themeRipple {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 0.24; }
+    100% { transform: translate(-50%, -50%) scale(22); opacity: 0; }
+}
+.theme-ripple {
+    position: fixed;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    pointer-events: none;
+    z-index: 140;
+    animation: themeRipple 460ms var(--motion-ease) forwards;
+}
+
+/* 2px Pinned Reading Progress Bar (directly below 52px header) */
+.reading-progress {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    height: 2px;
+    width: 0%;
+    background: var(--accent-primary);
+    z-index: 49;
+    pointer-events: none;
+    transition: width 80ms linear;
+}
+
+/* Subtle Top Route Indicator */
+@keyframes routeSweep {
+    0% { width: 0%; opacity: 1; }
+    70% { width: 85%; opacity: 1; }
+    100% { width: 100%; opacity: 0; }
+}
+.route-sweep {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent-primary);
+    z-index: 150;
+    pointer-events: none;
+    opacity: 0;
+}
+.route-sweep.active { animation: routeSweep 260ms var(--motion-ease) forwards; }
+
+/* Crisp Mechanical Route Transitions (140ms–220ms) */
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes viewInRight { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes viewInLeft { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+#view-root.is-leaving-forward, #view-root.is-leaving-back { opacity: 0; transition: opacity 110ms ease; pointer-events: none; }
+.view-enter.dir-forward { animation: viewInRight 200ms var(--motion-ease) both; }
+.view-enter.dir-back { animation: viewInLeft 200ms var(--motion-ease) both; }
+.view-enter.dir-depth { animation: viewIn 180ms var(--motion-ease) both; }
+
+/* Quiet Stagger & Scroll Reveal */
+.stagger-item { opacity: 0; animation: viewIn 220ms var(--motion-ease) both; animation-delay: var(--stagger-delay, 0ms); }
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity 260ms var(--motion-ease), transform 260ms var(--motion-ease); }
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* Spark 3D Archival Index Card Stack */
+.deck-ghost {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    pointer-events: none;
+    transition: transform 240ms var(--motion-ease), opacity 200ms ease;
+}
+.deck-ghost-1 { transform: translateY(10px) scale(0.97); opacity: 0.72; z-index: -1; }
+.deck-ghost-2 { transform: translateY(20px) scale(0.94); opacity: 0.42; z-index: -2; }
+.spark-deck.shuffling .deck-ghost-1 { transform: translateY(0) scale(1); opacity: 1; }
+.spark-deck.shuffling .deck-ghost-2 { transform: translateY(10px) scale(0.97); opacity: 0.72; }
+
+.spark-card { transform-style: preserve-3d; transition: transform 140ms ease-out; will-change: transform; }
+@keyframes sparkIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes sparkOut { from { opacity: 1; transform: translateX(0) rotate(0); } to { opacity: 0; transform: translateX(-80%) rotate(-6deg); } }
+.spark-card.deal-in { animation: sparkIn 240ms var(--motion-ease) both; }
+.spark-card.deal-out { animation: sparkOut 180ms ease-in forwards; }
+
+/* Slide-Over Drawer & Modal Pop */
+@keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer-panel { animation: drawerIn 220ms var(--motion-ease) both; }
+
+@keyframes modalPop { from { opacity: 0; transform: scale(0.985) translateY(4px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal { animation: modalPop 160ms var(--motion-ease) both; }
+
+@keyframes iconSpin { from { transform: rotate(-45deg); opacity: 0.5; } to { transform: rotate(0); opacity: 1; } }
+.theme-spin { animation: iconSpin 180ms var(--motion-ease); }
+
+@keyframes shimmer { 0% { background-position: -220% 0; } 100% { background-position: 220% 0; } }
+.skeleton-card, .skeleton-row { animation: shimmer 1.4s linear infinite; }
+
+/* Subtle micro-accent burst on verified reward action */
+@keyframes burstFly { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--bx), var(--by)) scale(0.3); } }
+.burst-particle { position: fixed; width: 5px; height: 5px; border-radius: 1px; pointer-events: none; z-index: 200; animation: burstFly 420ms var(--motion-ease) forwards; }
