@@ -329,7 +329,8 @@
     }
     .auth-area { display: inline-flex; align-items: center; gap: var(--space-2); position: relative; }
 
-    .mobile-menu-btn, .mobile-nav { display: none; }
+    .mobile-menu-btn { display: none; }
+    .mobile-nav { display: none; }
 
     /* Reading Stage */
     .page-wrap {
@@ -1582,6 +1583,7 @@
     .inline-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .spacer { flex: 1; }
     .hidden, [hidden] { display: none !important; }
+    @media (min-width: 768px) { .mobile-menu-btn, .mobile-nav { display: none !important; } }
 
     /* Tablet & Split Breakpoint (<= 1023px) */
     @media (max-width: 1023px) {

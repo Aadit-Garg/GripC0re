@@ -90,8 +90,9 @@ def _render_flow_or_block(spec: VisualSpec) -> tuple[int, int, str]:
         cx = width / 2
         coords = {node.id: (cx, pad_top + i * (node_h + gap_y) + node_h / 2) for i, node in enumerate(spec.nodes)}
     else:
-        gap_x = 46
-        width = max(620, pad_side * 2 + n * node_w + (n - 1) * gap_x)
+        has_edge_labels = any(bool(e.label) for e in spec.edges)
+        gap_x = 96 if has_edge_labels else 52
+        width = max(660, pad_side * 2 + n * node_w + (n - 1) * gap_x)
         height = 228 if not (spec.caption or spec.source_note) else 248
         total_w = n * node_w + (n - 1) * gap_x
         start_x = (width - total_w) / 2
