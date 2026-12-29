@@ -310,7 +310,41 @@ class GripC0reEcosystemTests(unittest.TestCase):
         self.assertIn('href="#/workbench"', home.text)
         self.assertIn('href="#/challenges"', home.text)
         self.assertNotIn('href="#/map"', home.text)
-        self.assertIn("/static/js/main.js?v=0.5.4", home.text)
+        self.assertIn("/static/js/main.js?v=0.5.6", home.text)
+
+    def test_onboarding_and_personalized_feed(self):
+        self._register("curious_dev", "curious@example.org")
+        me_before = self.client.get("/api/auth/me").json()
+        self.assertFalse(me_before["profile"]["onboarding_completed"])
+
+        # Complete onboarding targeting RF & Comms
+        ob = self.client.post(
+            "/api/profiles/me/onboarding",
+            json={
+                "interests": ["RF & Comms"],
+                "preferred_scope": "targeted",
+                "goal": "build",
+                "skipped": False,
+            },
+        )
+        self.assertEqual(ob.status_code, 200)
+        self.assertTrue(ob.json()["onboarding_completed"])
+        self.assertEqual(ob.json()["interests"], ["RF & Comms"])
+        self.assertEqual(ob.json()["goal"], "build")
+
+        # Personalized problems list boosts RF & Comms to top
+        curated = self.client.get("/api/problems?personalized=true").json()
+        self.assertGreater(len(curated), 0)
+        self.assertEqual(curated[0]["domain"], "RF & Comms")
+
+        # Personalized signals list also floats RF & Comms first
+        curated_sigs = self.client.get("/api/signals?personalized=true").json()
+        self.assertGreater(len(curated_sigs), 0)
+        self.assertEqual(curated_sigs[0]["domain"], "RF & Comms")
+
+        # Verify onboarding.js serves cleanly
+        js = self.client.get("/static/js/views/onboarding.js")
+        self.assertEqual(js.status_code, 200)
 
 
 if __name__ == "__main__":

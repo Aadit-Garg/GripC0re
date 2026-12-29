@@ -15,11 +15,33 @@ from models import (
     VerificationStatus,
     utcnow,
 )
-from schemas import ProfileUpdateRequest
+from schemas import OnboardingRequest, ProfileUpdateRequest
 from services.auth_service import ensure_profile, require_user
 from services.rewards_service import compute_level, get_gp_balance, get_xp_balance
 
 router = APIRouter(tags=["profiles"])
+
+
+@router.post("/api/profiles/me/onboarding")
+def complete_onboarding(payload: OnboardingRequest, user: User = Depends(require_user), session: Session = Depends(get_session)):
+    profile = ensure_profile(session, user)
+    if not payload.skipped:
+        profile.interests = [x.strip() for x in payload.interests if x.strip()][:15]
+        if payload.preferred_scope in ("targeted", "intermediate", "deep", "exploratory", "narrow", None, ""):
+            profile.preferred_scope = payload.preferred_scope or None
+        if payload.goal in ("read", "build", "document", ""):
+            profile.goal = payload.goal
+    profile.onboarding_completed = True
+    profile.updated_at = utcnow()
+    session.add(profile)
+    session.commit()
+    session.refresh(profile)
+    return {
+        "interests": list(profile.interests or []),
+        "preferred_scope": profile.preferred_scope,
+        "goal": profile.goal or "",
+        "onboarding_completed": bool(profile.onboarding_completed),
+    }
 
 
 @router.patch("/api/profiles/me")
@@ -35,6 +57,10 @@ def update_my_profile(payload: ProfileUpdateRequest, user: User = Depends(requir
         profile.expertise = [x.strip() for x in payload.expertise if x.strip()][:15]
     if payload.links is not None:
         profile.links = [x.strip() for x in payload.links if x.strip().startswith(("http://", "https://"))][:5]
+    if payload.preferred_scope is not None:
+        profile.preferred_scope = payload.preferred_scope.strip() or None
+    if payload.goal is not None:
+        profile.goal = payload.goal.strip()
     profile.updated_at = utcnow()
     session.add(profile)
     session.commit()
@@ -45,6 +71,9 @@ def update_my_profile(payload: ProfileUpdateRequest, user: User = Depends(requir
         "interests": profile.interests,
         "expertise": profile.expertise,
         "links": profile.links,
+        "preferred_scope": profile.preferred_scope,
+        "goal": profile.goal or "",
+        "onboarding_completed": bool(profile.onboarding_completed),
         "streak_days": profile.streak_days,
     }
 

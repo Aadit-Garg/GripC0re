@@ -18,6 +18,7 @@ from models import (
     Tray,
     TrayItem,
     User,
+    UserProfile,
     VerificationStatus,
     utcnow,
 )
@@ -56,6 +57,16 @@ from services.rewards_service import grant_action_reward
 router = APIRouter(tags=["dossiers"])
 
 
+def _user_prefs(session: Session, user: Optional[User]) -> tuple[set[str], Optional[str]]:
+    if user is None:
+        return set(), None
+    prof = session.exec(select(UserProfile).where(UserProfile.user_id == user.id)).first()
+    if not prof:
+        return set(), None
+    interests = {s.strip().lower() for s in (prof.interests or []) if s.strip()}
+    return interests, (prof.preferred_scope or None)
+
+
 @router.get("/api/problems", response_model=list[ProblemSummaryRead])
 def list_problems(
     domain: Optional[str] = Query(default=None),
@@ -63,6 +74,8 @@ def list_problems(
     scope_level: Optional[str] = Query(default=None),
     card_type: Optional[str] = Query(default=None),
     q: Optional[str] = Query(default=None),
+    personalized: bool = Query(default=False),
+    user: Optional[User] = Depends(get_current_user_optional),
     session: Session = Depends(get_session),
 ):
     problems = session.exec(select(EngineeringProblem)).all()
@@ -84,7 +97,22 @@ def list_problems(
     out = [build_problem_summary(session, p, conn_counts) for p in problems]
     if card_type:
         out = [s for s in out if card_type in s.signal_types]
-    out.sort(key=lambda s: (not s.is_featured, -s.verified_reference_count, s.title))
+    if personalized and user is not None:
+        interests, pref_scope = _user_prefs(session, user)
+
+        def _score(s: ProblemSummaryRead) -> int:
+            score = 0
+            if s.domain.lower() in interests:
+                score += 3
+            if any(sd.lower() in interests for sd in (s.subdomains or [])):
+                score += 2
+            if pref_scope and s.scope_level.lower() == pref_scope.lower():
+                score += 1
+            return score
+
+        out.sort(key=lambda s: (-_score(s), not s.is_featured, -s.verified_reference_count, s.title))
+    else:
+        out.sort(key=lambda s: (not s.is_featured, -s.verified_reference_count, s.title))
     return out
 
 
@@ -287,6 +315,8 @@ def list_signals(
     card_type: Optional[str] = Query(default=None),
     domain: Optional[str] = Query(default=None),
     q: Optional[str] = Query(default=None),
+    personalized: bool = Query(default=False),
+    user: Optional[User] = Depends(get_current_user_optional),
     session: Session = Depends(get_session),
 ):
     by_id = {p.id: p for p in session.exec(select(EngineeringProblem)).all()}
@@ -298,7 +328,11 @@ def list_signals(
     if q:
         n = q.strip().lower()
         out = [s for s in out if n in s.title.lower() or n in s.content_snippet.lower() or n in s.domain.lower()]
-    out.sort(key=lambda s: s.id, reverse=True)
+    if personalized and user is not None:
+        interests, _ = _user_prefs(session, user)
+        out.sort(key=lambda s: (0 if s.domain.lower() in interests else 1, -s.id))
+    else:
+        out.sort(key=lambda s: s.id, reverse=True)
     return out
 
 

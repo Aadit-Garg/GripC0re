@@ -5,6 +5,7 @@ export const state = {
     auth: { authenticated: false, user: null, profile: null, level: null, gp_balance: 0, permissions: [] },
     exploreTab: "dossiers",     // "dossiers" | "signals"
     exploreFilters: { domain: "", q: "" },
+    explorePersonalized: true,  // uses saved interests when signed in
     signalFilters: { card_type: "", q: "" },
     workbenchTab: "trays",      // "trays" | "investigations" | "studio" | "ai"
     studioMode: "diagram",      // "diagram" | "dossier"

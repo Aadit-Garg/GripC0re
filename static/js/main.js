@@ -21,6 +21,7 @@ import { renderProfile } from "./views/profile.js";
 import { renderSettings } from "./views/settings.js";
 import { renderAdmin } from "./views/admin.js";
 import { renderForgot, renderLogin, renderRegister, renderTokenAction } from "./views/auth.js";
+import { renderOnboarding } from "./views/onboarding.js";
 
 const NAV_ORDER = { explore: 0, workbench: 1, challenges: 2 };
 let currentNavKey = "explore";
@@ -46,7 +47,7 @@ async function route() {
     if (seg === "workbench" || seg === "investigations" || seg === "trays" || seg === "submit") navKey = "workbench";
     else if (seg === "challenges" || seg === "quests") navKey = "challenges";
     else if (seg === "dossiers" && sub === "new") navKey = "workbench";
-    else if (["profile", "settings", "admin", "login", "register", "forgot-password", "verify-email", "reset-password"].includes(seg)) navKey = "";
+    else if (["profile", "settings", "admin", "login", "register", "onboarding", "forgot-password", "verify-email", "reset-password"].includes(seg)) navKey = "";
 
     const oldIdx = NAV_ORDER[currentNavKey];
     const newIdx = NAV_ORDER[navKey];
@@ -113,6 +114,8 @@ async function route() {
             renderLogin();
         } else if (seg === "register") {
             renderRegister();
+        } else if (seg === "onboarding") {
+            await renderOnboarding();
         } else if (seg === "forgot-password") {
             renderForgot();
         } else if (seg === "verify-email") {

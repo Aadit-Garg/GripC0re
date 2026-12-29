@@ -1574,6 +1574,50 @@
         border-radius: var(--radius-lg);
         padding: var(--space-8);
     }
+
+    /* Onboarding 3-Step Wizard */
+    .ob-shell { max-width: 580px; margin: var(--space-8) auto 0; }
+    .ob-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .ob-dots { display: inline-flex; align-items: center; gap: 6px; }
+    .ob-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--border-strong); transition: width 180ms var(--ease), background 180ms var(--ease); }
+    .ob-dot.active { width: 24px; background: var(--accent-primary); }
+    .ob-dot.done { background: var(--sig-opportunity); }
+    .ob-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+    .ob-title { font-size: clamp(1.35rem, 2.5vw, 1.7rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink-primary); }
+    .ob-copy { font-size: 14.5px; color: var(--ink-secondary); line-height: 1.55; }
+    .ob-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--space-2); }
+    .ob-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-canvas);
+        color: var(--ink-secondary);
+        font-size: 13.5px;
+        font-weight: 500;
+        transition: all var(--t-fast) var(--ease);
+    }
+    .ob-pill:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+    .ob-pill.active { background: var(--accent-primary); color: var(--accent-ink); border-color: var(--accent-primary); }
+    .ob-cards { display: flex; flex-direction: column; gap: 10px; margin-top: var(--space-2); }
+    .ob-option {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        text-align: left;
+        padding: 14px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-canvas);
+        transition: all var(--t-fast) var(--ease);
+    }
+    .ob-option strong { font-size: 14.5px; color: var(--ink-primary); }
+    .ob-option span { font-size: 13px; color: var(--ink-secondary); line-height: 1.45; }
+    .ob-option:hover { border-color: var(--border-strong); }
+    .ob-option.active { border-color: var(--accent-primary); background: var(--accent-subtle); }
+    .ob-foot { display: flex; align-items: center; justify-content: space-between; padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); margin-top: var(--space-2); }
 }
 
 /* ── 7. Utilities & Responsive Breakpoints ──────────────────────────────── */

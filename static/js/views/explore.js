@@ -76,10 +76,18 @@ export async function renderExplore() {
     const tab = state.exploreTab;
     const counts = (state.meta && state.meta.counts) || { problems: 0, verified_references: 0, signals: 0 };
 
+    const hasPrefs = Boolean(
+        state.auth.authenticated
+        && state.auth.profile
+        && ((state.auth.profile.interests || []).length > 0 || state.auth.profile.preferred_scope)
+    );
+    const usePersonalized = hasPrefs && state.explorePersonalized;
+
     if (tab === "signals") {
         const sp = new URLSearchParams();
         if (state.signalFilters.card_type) sp.set("card_type", state.signalFilters.card_type);
         if (state.signalFilters.q) sp.set("q", state.signalFilters.q);
+        if (usePersonalized) sp.set("personalized", "true");
         const signals = await api(`/api/signals?${sp.toString()}`);
 
         const root = setView(`
@@ -149,8 +157,10 @@ export async function renderExplore() {
     const params = new URLSearchParams();
     if (state.exploreFilters.domain) params.set("domain", state.exploreFilters.domain);
     if (state.exploreFilters.q) params.set("q", state.exploreFilters.q);
+    if (usePersonalized) params.set("personalized", "true");
     const problems = await api(`/api/problems?${params.toString()}`);
     const domains = (state.meta && state.meta.domains) || [];
+    const prefSet = new Set(((state.auth.profile && state.auth.profile.interests) || []).map((s) => s.toLowerCase()));
 
     const root = setView(`
         ${renderWelcome(counts)}
@@ -158,11 +168,13 @@ export async function renderExplore() {
         <div class="lens-bar" role="tablist" aria-label="Browse mode">
             <button type="button" class="lens-btn active" data-etab="dossiers">${icon("book", 14)}<span>Visual briefings</span></button>
             <button type="button" class="lens-btn" data-etab="signals">${icon("activity", 14)}<span>Signals &amp; notes</span></button>
+            ${state.auth.authenticated ? `<span class="spacer"></span><a href="#/onboarding" class="btn-ghost btn-sm" style="margin-bottom:4px;">${hasPrefs ? "Tune feed" : "Personalize feed"}</a>` : ""}
         </div>
 
         <section class="toolbar">
             <div class="underline-tabs" role="tablist" aria-label="Topic filter">
-                <button type="button" class="u-tab ${!state.exploreFilters.domain ? "active" : ""}" data-domain="">All topics</button>
+                ${hasPrefs ? `<button type="button" class="u-tab ${usePersonalized && !state.exploreFilters.domain ? "active" : ""}" id="toggle-picked">${icon("spark", 12)} Picked for you</button>` : ""}
+                <button type="button" class="u-tab ${!usePersonalized && !state.exploreFilters.domain ? "active" : ""}" data-domain="">All topics</button>
                 ${domains.map((d) => `<button type="button" class="u-tab ${state.exploreFilters.domain === d ? "active" : ""}" data-domain="${esc(d)}">${esc(d)}</button>`).join("")}
             </div>
             <div class="search-wrap">
@@ -176,12 +188,14 @@ export async function renderExplore() {
             ${problems.map((p) => {
                 const estMin = estimateReadMin(Math.max(260, (p.statement || "").split(/\s+/).length * 8));
                 const figs = p.visual_count || (p.is_featured ? 2 : 1);
+                const matched = usePersonalized && prefSet.has(p.domain.toLowerCase());
                 return `
                 <article class="dossier-card">
                     <div class="dossier-card-meta">
                         <span class="cat-pill">${esc(p.domain)}</span>
                         <span>·</span>
                         <span>${estMin} min read</span>
+                        ${matched ? `<span>·</span><span style="color:var(--accent-primary);font-weight:500;">For you</span>` : ""}
                     </div>
                     <h2 class="dossier-card-title"><a href="#/dossiers/${esc(p.slug)}">${esc(p.title)}</a></h2>
                     <p class="dossier-card-hook">${esc(p.statement)}</p>
@@ -199,8 +213,15 @@ export async function renderExplore() {
         state.exploreTab = b.getAttribute("data-etab");
         renderExplore().catch((e) => showError(e.message));
     }));
+    root.querySelector("#toggle-picked")?.addEventListener("click", () => {
+        state.explorePersonalized = true;
+        state.exploreFilters.domain = "";
+        renderExplore().catch((e) => showError(e.message));
+    });
     root.querySelectorAll("[data-domain]").forEach((b) => b.addEventListener("click", () => {
-        state.exploreFilters.domain = b.getAttribute("data-domain");
+        const d = b.getAttribute("data-domain");
+        state.exploreFilters.domain = d;
+        if (!d) state.explorePersonalized = false;
         renderExplore().catch((e) => showError(e.message));
     }));
     root.querySelector("#clear-exp-filter")?.addEventListener("click", () => {

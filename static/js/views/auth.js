@@ -74,8 +74,8 @@ export function renderRegister() {
         try {
             await api("/api/auth/register", { method: "POST", body: JSON.stringify({ username: fd.get("username"), email: fd.get("email"), password: fd.get("password") }) });
             await refreshAuth();
-            toast("Account created — welcome to GripC0re", true);
-            window.location.hash = "#/explore";
+            toast("Account created — let's tune your feed");
+            window.location.hash = "#/onboarding";
         } catch (err) {
             errEl.textContent = err.message;
             errEl.hidden = false;

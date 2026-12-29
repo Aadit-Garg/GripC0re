@@ -90,6 +90,15 @@ class ProfileUpdateRequest(SQLModel):
     interests: Optional[list[str]] = None
     expertise: Optional[list[str]] = None
     links: Optional[list[str]] = None
+    preferred_scope: Optional[str] = Field(default=None, max_length=32)
+    goal: Optional[str] = Field(default=None, max_length=32)
+
+
+class OnboardingRequest(SQLModel):
+    interests: list[str] = Field(default_factory=list)
+    preferred_scope: Optional[str] = Field(default=None, max_length=32)
+    goal: str = Field(default="", max_length=32)
+    skipped: bool = False
 
 
 # ── Atlas & Discovery Schemas ────────────────────────────────────────────────

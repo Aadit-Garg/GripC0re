@@ -53,6 +53,11 @@ def _apply_additive_migrations(target_engine) -> None:
             ("description", "VARCHAR DEFAULT ''"),
             ("created_at", "DATETIME"),
         ],
+        "userprofile": [
+            ("preferred_scope", "VARCHAR"),
+            ("goal", "VARCHAR DEFAULT ''"),
+            ("onboarding_completed", "BOOLEAN DEFAULT 0"),
+        ],
     }
 
     with target_engine.begin() as conn:
